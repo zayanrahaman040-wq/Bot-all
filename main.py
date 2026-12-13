@@ -228,7 +228,7 @@ class StaffAppealView(discord.ui.View):
         e.add_field(name="Nome Discord", value=self.nome_discord, inline=False); e.add_field(name="Nome Roblox", value=self.nome_roblox, inline=False); e.add_field(name="Perche vuoi essere sbannato?", value=self.perche, inline=False); e.add_field(name="Utente", value=f"<@{self.user_id}>", inline=False); e.add_field(name="Stato", value=f"✅ Accettato da {interaction.user.mention}", inline=False)
         e.set_author(name="✅ Accettato", icon_url=GIF_ACCETTA); e.set_image(url=GIF_ACCETTA); e.set_thumbnail(url=GIF_ACCETTA); e.set_footer(text="📌 Emilia RP • Accettato", icon_url=GIF_ACCETTA)
         await interaction.message.edit(embed=e, view=None)
-                try:
+        try:
             u = await bot.fetch_user(self.user_id)
             dm = discord.Embed(title="✅ ACCETTATO", description="Ciao! Accettato!", color=0x00FF00)
             await u.send(embed=dm)
