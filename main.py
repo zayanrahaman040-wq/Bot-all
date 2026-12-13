@@ -230,8 +230,11 @@ class StaffAppealView(discord.ui.View):
         await interaction.message.edit(embed=e, view=None)
         try:
             u=await bot.fetch_user(self.user_id)
-            dm=discord.Embed(title="✅・SEI STATO ACCETTATO! - EMILIA RP 📌🐉", description=f"Ciao <@{self.user_id}>! 🎉\n\nIl tuo Ban Appeal è stato **ACCETTATO**! ✅\n\nSei stato **SBANNATO**! Puoi tornare in Emilia RP! 🏠
-Rispetta le regole! Divertiti! Benvenuto di nuovo! 💖", color=0x00FF00)
+                        dm=discord.Embed(
+                title="✅ ACCETTATO - EMILIA RP",
+                description="Ciao! Il tuo Ban Appeal e stato ACCETTATO! Sei stato SBANNATO! Puoi tornare in Emilia RP! Benvenuto di nuovo!",
+                color=0x00FF00
+                        )
             dm.set_author(name="✅ Accettato", icon_url=GIF_ACCETTA); dm.set_image(url=GIF_ACCETTA); dm.set_thumbnail(url=GIF_ACCETTA); dm.set_footer(text="📌 Emilia RP", icon_url=GIF_ACCETTA)
             await u.send(embed=dm)
         except: pass
