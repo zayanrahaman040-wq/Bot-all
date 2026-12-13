@@ -228,16 +228,12 @@ class StaffAppealView(discord.ui.View):
         e.add_field(name="Nome Discord", value=self.nome_discord, inline=False); e.add_field(name="Nome Roblox", value=self.nome_roblox, inline=False); e.add_field(name="Perche vuoi essere sbannato?", value=self.perche, inline=False); e.add_field(name="Utente", value=f"<@{self.user_id}>", inline=False); e.add_field(name="Stato", value=f"✅ Accettato da {interaction.user.mention}", inline=False)
         e.set_author(name="✅ Accettato", icon_url=GIF_ACCETTA); e.set_image(url=GIF_ACCETTA); e.set_thumbnail(url=GIF_ACCETTA); e.set_footer(text="📌 Emilia RP • Accettato", icon_url=GIF_ACCETTA)
         await interaction.message.edit(embed=e, view=None)
-        try:
-            u=await bot.fetch_user(self.user_id)
-                        dm=discord.Embed(
-                title="✅ ACCETTATO - EMILIA RP",
-                description="Ciao! Il tuo Ban Appeal e stato ACCETTATO! Sei stato SBANNATO! Puoi tornare in Emilia RP! Benvenuto di nuovo!",
-                color=0x00FF00
-                        )
-            dm.set_author(name="✅ Accettato", icon_url=GIF_ACCETTA); dm.set_image(url=GIF_ACCETTA); dm.set_thumbnail(url=GIF_ACCETTA); dm.set_footer(text="📌 Emilia RP", icon_url=GIF_ACCETTA)
+                try:
+            u = await bot.fetch_user(self.user_id)
+            dm = discord.Embed(title="✅ ACCETTATO", description="Ciao! Accettato!", color=0x00FF00)
             await u.send(embed=dm)
         except: pass
+            
         await interaction.response.send_message("✅ Accettato! Bottoni tolti!", ephemeral=True)
     @discord.ui.button(label="Rifiuta", style=discord.ButtonStyle.red, emoji="❌", custom_id="appeal_rifiuta")
     async def rifiuta(self, interaction: discord.Interaction, button: discord.ui.Button):
