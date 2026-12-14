@@ -1,7 +1,5 @@
 # ============================================================
-# EMILIA RP - TUTTI E 6 IN UNO - main.py
-# 1 Ban-Warn + 2 Natale + 3 Ban Appeal + 4 Shift + 5 Live + 6 Status
-# Ogni comando: /pannello_xxx <log> <pannello>
+# EMILIA RP - 1/6 - BAN-WARN - LUNGO
 # ============================================================
 import discord
 from discord.ext import commands, tasks
@@ -18,7 +16,14 @@ intents = discord.Intents.default()
 intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-# --- CONFIG SALVATA - 6 BOT ---
+# --- PERMESSI ---
+def is_admin(interaction):
+    return interaction.user.guild_permissions.administrator
+
+def can_use_app(interaction):
+    p = interaction.user.guild_permissions
+    return p.administrator or p.use_application_commands
+
 def carica():
     try:
         with open("config6.json") as f: return json.load(f)
@@ -53,13 +58,16 @@ async def get_roblox_data(username):
     return None, None
 
 # ============================================================
-# 1) BAN-WARN
+# 1) BAN-WARN - DESCRIPTION LUNGA
 # ============================================================
 class RevocaBanView(discord.ui.View):
     def __init__(self, nome):
         super().__init__(timeout=None); self.nome_giocatore=nome
     @discord.ui.button(label="✅ REVOCA BAN", style=discord.ButtonStyle.green, custom_id="revoca_ban_btn")
     async def revoca_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        # REVOCA SOLO ADMIN
+        if not is_admin(interaction):
+            return await interaction.response.send_message("❌ Solo chi ha Amministratore può revocare un ban!", ephemeral=True)
         button.disabled=True; button.label="✅ BAN REVOCATO"
         await interaction.response.edit_message(view=self)
         e=discord.Embed(title="✅ BAN REVOCATO", description=f"{interaction.user.mention} ha revocato il ban di **{self.nome_giocatore}**\n\nIl giocatore **{self.nome_giocatore}** è stato **SBANNATO** e può tornare in città.", color=0x00FF00)
@@ -71,19 +79,20 @@ class BanModal(discord.ui.Modal, title="BAN - Cittadino"):
     nome=discord.ui.TextInput(label="Nome Roblox", placeholder="Es. Gigitopo17", required=True)
     motivo=discord.ui.TextInput(label="MOTIVO", placeholder="Es. Raid", required=True)
     giorni=discord.ui.TextInput(label="Giorni", placeholder="Es. 7 o perma", required=True)
-    descrizione=discord.ui.TextInput(label="Cosa è successo? Spiega", placeholder="Es. Il cittadino è entrato...", style=discord.TextStyle.paragraph, required=True, max_length=1000)
+    descrizione=discord.ui.TextInput(label="Cosa è successo? Spiega", placeholder="Es. Il cittadino è entrato in città e ha iniziato a...", style=discord.TextStyle.paragraph, required=True, max_length=1000)
     async def on_submit(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
         cfg=get_cfg(interaction.guild.id,"banwarn")
         if not cfg.get("log"): return await interaction.followup.send("❌ Prima fai /pannello_banwarn!", ephemeral=True)
         uid, avatar = await get_roblox_data(self.nome.value)
-        e=discord.Embed(title="🔨 BAN - CITTADINO ESPULSO DALLA CITTÀ", description=f"Si comunica ufficialmente che il cittadino **{self.nome.value}** è stato **BANNATO** dalla città.", color=0xFF0000)
+        e=discord.Embed(title="🔨 BAN - CITTADINO ESPULSO DALLA CITTÀ", description=f"Si comunica ufficialmente che il cittadino **{self.nome.value}** è stato **BANNATO** dalla città.\n\nLa decisione è stata presa dallo staff dopo aver valutato la gravità di quanto accaduto.", color=0xFF0000)
         if avatar: e.set_thumbnail(url=avatar); e.set_image(url=avatar)
         e.add_field(name="👤 Nome Roblox", value=f"`{self.nome.value}`", inline=False)
         e.add_field(name="📅 Durata Ban", value=f"**{self.giorni.value} giorni** - Se c'è scritto perma è PERMANENTE.", inline=False)
         e.add_field(name="📝 MOTIVO UFFICIALE", value=f"**{self.motivo.value}**", inline=False)
-        e.add_field(name="📖 COSA È SUCCESSO", value=f"{self.descrizione.value}", inline=False)
-        e.set_footer(text=f"Firmato da: {interaction.user.display_name} | Staff Città")
+        e.add_field(name="📖 COSA È SUCCESSO - SPIEGAZIONE COMPLETA", value=f"{self.descrizione.value}", inline=False)
+        e.add_field(name="⚖️ DECISIONE DELLO STAFF", value="Dopo aver controllato prove, clip e testimonianze, lo staff ha deciso di applicare il ban per mantenere la città pulita e rispettosa per tutti i cittadini.", inline=False)
+        e.set_footer(text=f"Firmato da: {interaction.user.display_name} | {interaction.user.name} | Staff Città")
         e.set_author(name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url)
         forum=bot.get_channel(cfg["log"]) or await bot.fetch_channel(cfg["log"])
         if isinstance(forum, discord.ForumChannel): await forum.create_thread(name=f"BAN - {self.nome.value} - {self.giorni.value} giorni", embed=e, view=RevocaBanView(self.nome.value))
@@ -100,14 +109,14 @@ class WarnModal(discord.ui.Modal, title="WARN - Cittadino"):
         cfg=get_cfg(interaction.guild.id,"banwarn")
         if not cfg.get("log"): return await interaction.followup.send("❌ Prima fai /pannello_banwarn!", ephemeral=True)
         uid, avatar = await get_roblox_data(self.nome.value)
-        e=discord.Embed(title="⚠️ WARN - AVVISO UFFICIALE", description=f"Si comunica ufficialmente che il cittadino **{self.nome.value}** ha ricevuto un **WARN**.", color=0xFFA500)
+        e=discord.Embed(title="⚠️ WARN - AVVISO UFFICIALE", description=f"Si comunica ufficialmente che il cittadino **{self.nome.value}** ha ricevuto un **WARN**.\n\nQuesto è un avviso ufficiale dello staff. Il cittadino è invitato a leggere attentamente cosa è successo e a non ripetere più questo comportamento.", color=0xFFA500)
         if avatar: e.set_thumbnail(url=avatar); e.set_image(url=avatar)
         e.add_field(name="👤 Nome Roblox", value=f"`{self.nome.value}`", inline=False)
         e.add_field(name="🔢 Numero Warn", value=f"Questo è il **Warn numero {self.numero.value}**", inline=False)
         e.add_field(name="📝 MOTIVO UFFICIALE", value=f"**{self.motivo.value}**", inline=False)
-        e.add_field(name="📖 COSA È SUCCESSO", value=f"{self.descrizione.value}", inline=False)
-        e.add_field(name="⚖️ COSA SUCCEDE ORA?", value="Al raggiungimento di 3 warn verrà bannato dalla città.", inline=False)
-        e.set_footer(text=f"Firmato da: {interaction.user.display_name} | Staff Città")
+        e.add_field(name="📖 COSA È SUCCESSO - SPIEGAZIONE COMPLETA", value=f"{self.descrizione.value}", inline=False)
+        e.add_field(name="⚖️ COSA SUCCEDE ORA?", value="Al raggiungimento di 3 warn verrà bannato dalla città. Si consiglia di rileggere il regolamento e comportarsi correttamente in RP.", inline=False)
+        e.set_footer(text=f"Firmato da: {interaction.user.display_name} | {interaction.user.name} | Staff Città")
         e.set_author(name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url)
         forum=bot.get_channel(cfg["log"]) or await bot.fetch_channel(cfg["log"])
         if isinstance(forum, discord.ForumChannel): await forum.create_thread(name=f"WARN {self.numero.value} - {self.nome.value}", embed=e)
@@ -117,20 +126,24 @@ class WarnModal(discord.ui.Modal, title="WARN - Cittadino"):
 class BanWarnView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="🔨 BAN", style=discord.ButtonStyle.red, custom_id="ban_btn")
-    async def ban_btn(self, interaction: discord.Interaction, button: discord.ui.Button): await interaction.response.send_modal(BanModal())
+    async def ban_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if not can_use_app(interaction): return await interaction.response.send_message("❌ Non hai il permesso di utilizzare le app!", ephemeral=True)
+        await interaction.response.send_modal(BanModal())
     @discord.ui.button(label="⚠️ WARN", style=discord.ButtonStyle.primary, custom_id="warn_btn")
-    async def warn_btn(self, interaction: discord.Interaction, button: discord.ui.Button): await interaction.response.send_modal(WarnModal())
+    async def warn_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if not can_use_app(interaction): return await interaction.response.send_message("❌ Non hai il permesso di utilizzare le app!", ephemeral=True)
+        await interaction.response.send_modal(WarnModal())
 
 @bot.tree.command(name="pannello_banwarn", description="Ban-Warn: scegli LOG e PANNELLO")
 async def pannello_banwarn(interaction: discord.Interaction, log: discord.abc.GuildChannel, pannello_canale: discord.abc.GuildChannel):
-    if not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("Non hai permessi!", ephemeral=True)
+    if not can_use_app(interaction): return await interaction.response.send_message("❌ Non hai il permesso di utilizzare le app o Amministratore!", ephemeral=True)
     set_cfg(interaction.guild.id,"banwarn",log.id,pannello_canale.id)
     e=discord.Embed(title="🛡️ Pannello Moderazione", description="Clicca un bottone per bannare o warnare un cittadino.", color=0x2b2d31)
     await pannello_canale.send(embed=e, view=BanWarnView())
     await interaction.response.send_message(f"✅ BAN-WARN\n📝 LOG -> {log.mention}\n🛡️ PANNELLO -> {pannello_canale.mention}", ephemeral=True)
 
 # ============================================================
-# 2) NATALE
+# 2/6 - NATALE
 # ============================================================
 IMG_TOP="https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=800"
 IMG_MARE="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800"
@@ -184,7 +197,7 @@ class PannelloNataleView(discord.ui.View):
 
 @bot.tree.command(name="pannello_natale", description="Natale: LOG=Shop, PANNELLO=Pannello Natale")
 async def pannello_natale(interaction: discord.Interaction, log: discord.abc.GuildChannel, pannello_canale: discord.abc.GuildChannel):
-    if not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("Non hai permessi!", ephemeral=True)
+    if not can_use_app(interaction): return await interaction.response.send_message("❌ Non hai il permesso di utilizzare le app o Amministratore!", ephemeral=True)
     set_cfg(interaction.guild.id,"natale",log.id,pannello_canale.id)
     e=discord.Embed(title="🎄 NATALIZZIO - EMILIA RP 🎄", description="**Benvenuto!**\n\n🎁 Calendario: 1 al giorno = 1000 Pacchetti\n🛒 Shop: Compra automatico!", color=0xFF0000); e.set_image(url=IMG_TOP); e.set_thumbnail(url=IMG_MARE); e.set_footer(text="EMILIA RP • NATALIZZIO")
     await pannello_canale.send(embed=e, view=PannelloNataleView())
@@ -193,7 +206,7 @@ async def pannello_natale(interaction: discord.Interaction, log: discord.abc.Gui
     await interaction.response.send_message(f"✅ NATALE\n🛒 LOG/SHOP -> {log.mention}\n🎄 PANNELLO -> {pannello_canale.mention}", ephemeral=True)
 
 # ============================================================
-# 3) BAN APPEAL
+# 3/6 - BAN APPEAL
 # ============================================================
 GIF_PANNELLO="https://cdn.discordapp.com/attachments/1580845588814233680/1580865943184216114/image0.gif?ex=6b1d07a3&is=6b1bb623&hm=965638699f5283b794e4f5da0ffd716da91fcb7a6ff14168af61627ec4cfedcd&"
 GIF_ACCETTA="https://cdn.discordapp.com/attachments/1580845588814233680/1580865943914029157/image2.gif?ex=6b1d07a4&is=6b1bb624&hm=a4647be8a2d8996f7b4cfd594e1024dc755350b9b651b2e7abe875fe665d0f5c&"
@@ -223,7 +236,7 @@ class StaffAppealView(discord.ui.View):
         super().__init__(timeout=None); self.user_id=user_id; self.nome_discord=nd; self.nome_roblox=nr; self.perche=perche
     @discord.ui.button(label="Accetta", style=discord.ButtonStyle.green, emoji="✅", custom_id="appeal_accetta")
     async def accetta(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if not interaction.user.guild_permissions.ban_members: return await interaction.response.send_message("❌ Solo staff!", ephemeral=True)
+        if not can_use_app(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore o Utilizza App!", ephemeral=True)
         e=discord.Embed(title="✅・ACCETTATO - EMILIA RP 📌", color=0x00FF00)
         e.add_field(name="Nome Discord", value=self.nome_discord, inline=False); e.add_field(name="Nome Roblox", value=self.nome_roblox, inline=False); e.add_field(name="Perche vuoi essere sbannato?", value=self.perche, inline=False); e.add_field(name="Utente", value=f"<@{self.user_id}>", inline=False); e.add_field(name="Stato", value=f"✅ Accettato da {interaction.user.mention}", inline=False)
         e.set_author(name="✅ Accettato", icon_url=GIF_ACCETTA); e.set_image(url=GIF_ACCETTA); e.set_thumbnail(url=GIF_ACCETTA); e.set_footer(text="📌 Emilia RP • Accettato", icon_url=GIF_ACCETTA)
@@ -233,11 +246,10 @@ class StaffAppealView(discord.ui.View):
             dm = discord.Embed(title="✅ ACCETTATO", description="Ciao! Accettato!", color=0x00FF00)
             await u.send(embed=dm)
         except: pass
-            
         await interaction.response.send_message("✅ Accettato! Bottoni tolti!", ephemeral=True)
     @discord.ui.button(label="Rifiuta", style=discord.ButtonStyle.red, emoji="❌", custom_id="appeal_rifiuta")
     async def rifiuta(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if not interaction.user.guild_permissions.ban_members: return await interaction.response.send_message("❌ Solo staff!", ephemeral=True)
+        if not can_use_app(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore o Utilizza App!", ephemeral=True)
         e=discord.Embed(title="❌・RIFIUTATO - EMILIA RP 📌", color=0xFF0000)
         e.add_field(name="Nome Discord", value=self.nome_discord, inline=False); e.add_field(name="Nome Roblox", value=self.nome_roblox, inline=False); e.add_field(name="Perche vuoi essere sbannato?", value=self.perche, inline=False); e.add_field(name="Utente", value=f"<@{self.user_id}>", inline=False); e.add_field(name="Stato", value=f"❌ Rifiutato da {interaction.user.mention}", inline=False)
         e.set_author(name="❌ Rifiutato", icon_url=GIF_RIFIUTA); e.set_image(url=GIF_RIFIUTA); e.set_thumbnail(url=GIF_RIFIUTA); e.set_footer(text="📌 Emilia RP • Rifiutato", icon_url=GIF_RIFIUTA)
@@ -256,13 +268,13 @@ class PanelAppealView(discord.ui.View):
 
 @bot.tree.command(name="pannello_appeal", description="Appeal: LOG=Richieste, PANNELLO=Fai Appello")
 async def pannello_appeal(interaction: discord.Interaction, log: discord.abc.GuildChannel, pannello_canale: discord.abc.GuildChannel):
-    if not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("❌ Solo admin!", ephemeral=True)
+    if not can_use_app(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore o Utilizza App!", ephemeral=True)
     set_cfg(interaction.guild.id,"appeal",log.id,pannello_canale.id)
     await pannello_canale.send(embed=embed_pannello_appeal(), view=PanelAppealView())
     await interaction.response.send_message(f"✅ APPEAL\n📝 LOG -> {log.mention}\n📌 PANNELLO -> {pannello_canale.mention}", ephemeral=True)
 
 # ============================================================
-# 4) SHIFT
+# 4/6 - SHIFT - ADMIN o UTILIZZA APP
 # ============================================================
 try:
     with open("shifts.json") as f: shifts_data=json.load(f)
@@ -318,12 +330,14 @@ class MenuShiftView(discord.ui.View):
     def __init__(self): super().__init__(timeout=180)
     @discord.ui.button(label="👁️ VISUALIZZA LE TUE ORE", style=discord.ButtonStyle.grey, custom_id="shift_ore")
     async def visualizza(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if not can_use_app(interaction): return await interaction.response.send_message("❌ Non hai il permesso di utilizzare le app!", ephemeral=True)
         uid=str(interaction.user.id); tot=shifts_data.get(uid,{}).get("totale_secondi",0); g,o,m,me,a=format_totale(tot)
         e=discord.Embed(title="📊 LE TUE ORE - EMILIA RP", color=0x0099FF)
         e.add_field(name="👮 Staff", value=f"<@{interaction.user.id}>", inline=False); e.add_field(name="⏱️ TOTALE", value=f"# **{int(tot//3600)} ore {int((tot%3600)//60)} min {int(tot%60)} sec**", inline=False); e.add_field(name="📅 Giorni / Mesi / Anni", value=f"{g} giorni | {me} mesi | {a} anni", inline=False); e.add_field(name="Shift fatti", value=f"**{len(shifts_data.get(uid,{}).get('shifts',[]))}**", inline=False)
         await interaction.response.send_message(embed=e, ephemeral=True)
     @discord.ui.button(label="▶️ AVVIA SHIFT", style=discord.ButtonStyle.green, custom_id="shift_avvia")
     async def avvia(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if not can_use_app(interaction): return await interaction.response.send_message("❌ Non hai il permesso di utilizzare le app!", ephemeral=True)
         if interaction.user.id in in_shift: return await interaction.response.send_message("⚠️ Hai già uno shift!", ephemeral=True)
         await interaction.response.defer()
         cfg=get_cfg(interaction.guild.id,"shift")
@@ -340,18 +354,19 @@ async def update_shift_loop():
         except: pass
 @bot.tree.command(name="pannello_shift", description="Shift: LOG=Shift attivi, PANNELLO=Menu Shift")
 async def pannello_shift(interaction: discord.Interaction, log: discord.abc.GuildChannel, pannello_canale: discord.abc.GuildChannel):
-    if not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("Non hai permessi!", ephemeral=True)
+    if not can_use_app(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore o Utilizza App!", ephemeral=True)
     set_cfg(interaction.guild.id,"shift",log.id,pannello_canale.id)
     e=discord.Embed(title="👮 SHIFT STAFF - EMILIA RP", color=0x0099FF); e.add_field(name="Cosa vuoi fare?", value="👁️ Visualizza le tue ore\n▶️ Avvia shift", inline=False)
     await pannello_canale.send(embed=e, view=MenuShiftView())
     await interaction.response.send_message(f"✅ SHIFT\n📝 LOG -> {log.mention}\n👮 PANNELLO -> {pannello_canale.mention}", ephemeral=True)
 @bot.tree.command(name="shift", description="Shift Staff Emilia RP - menu veloce")
 async def shift_cmd(interaction: discord.Interaction):
+    if not can_use_app(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore o Utilizza App!", ephemeral=True)
     e=discord.Embed(title="👮 SHIFT STAFF - EMILIA RP", color=0x0099FF); e.add_field(name="Cosa vuoi fare?", value="👁️ Visualizza le tue ore\n▶️ Avvia shift", inline=False)
     await interaction.response.send_message(embed=e, view=MenuShiftView(), ephemeral=True)
 
 # ============================================================
-# 5) PLAYER IN GAME / LIVE
+# 5/6 - LIVE - SOLO ADMIN
 # ============================================================
 PLACE_ID=7711635737
 try:
@@ -405,13 +420,14 @@ async def check_cmd(interaction: discord.Interaction):
     await interaction.followup.send(embed=e, ephemeral=True)
 @bot.tree.command(name="pannello_live", description="Live: LOG=Dove esce Live, PANNELLO=Dove si fa /live")
 async def pannello_live(interaction: discord.Interaction, log: discord.abc.GuildChannel, pannello_canale: discord.abc.GuildChannel):
-    if not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("Non hai permessi!", ephemeral=True)
+    if not is_admin(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore può usare LIVE!", ephemeral=True)
     set_cfg(interaction.guild.id,"live",log.id,pannello_canale.id)
     e=discord.Embed(title="🚨 LIVE - EMILIA RP", description="Fai `/live <proprietario> <codice>` per avviare!\nTutti fanno `/link <nome Roblox>` prima!", color=0xFF0000)
     await pannello_canale.send(embed=e)
     await interaction.response.send_message(f"✅ LIVE\n📝 LOG -> {log.mention}\n🚨 PANNELLO -> {pannello_canale.mention}", ephemeral=True)
 @bot.tree.command(name="live", description="Avvia LIVE automatico")
 async def live_cmd(interaction: discord.Interaction, proprietario: str, codice: str):
+    if not is_admin(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore può avviare il LIVE!", ephemeral=True)
     global live_message, live_proprietario, live_codice
     await interaction.response.defer()
     cfg=get_cfg(interaction.guild.id,"live")
@@ -423,11 +439,12 @@ async def live_cmd(interaction: discord.Interaction, proprietario: str, codice: 
     await interaction.followup.send(f"🔴 **LIVE AVVIATO in {dest.mention}!**\n1. Tutti fanno `/link <nome>`\n2. Entrano in game\n3. Dopo 30 sec il numero sale!", ephemeral=True)
 
 # ============================================================
-# 6) STATUS - CASANA
+# 6/6 - STATUS - SOLO ADMIN + PING 2 RUOLI + FINE
 # ============================================================
 CODICE_SERVER="sc1i0prx"; STAFF_USER_ID=1543324063987015765
 GIF_ONLINE="https://cdn.discordapp.com/attachments/1577795621241233521/1578330285223714846/3dgifmaker36952.gif"
 GIF_OFFLINE="https://cdn.discordapp.com/attachments/1577795621241233521/1578330268249362543/3dgifmaker04266.gif"
+PING_STATUS = "<@&1577039213906497588> <@&1577039204880359606>"
 class StatusView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="Codice?", style=discord.ButtonStyle.success, custom_id="btn_codice_emilia")
@@ -445,26 +462,27 @@ class StatusView(discord.ui.View):
         except: await interaction.response.send_message("❌ Non riesco a contattare lo staff.", ephemeral=True)
 @bot.tree.command(name="pannello_status", description="Status: LOG=Online/Offline, PANNELLO=Codice")
 async def pannello_status(interaction: discord.Interaction, log: discord.abc.GuildChannel, pannello_canale: discord.abc.GuildChannel):
-    if not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("Non hai permessi!", ephemeral=True)
+    if not is_admin(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore può usare STATUS!", ephemeral=True)
     set_cfg(interaction.guild.id,"status",log.id,pannello_canale.id)
     await interaction.response.send_message(f"✅ STATUS\n📝 LOG -> {log.mention}\n🟢 PANNELLO -> {pannello_canale.mention}\nOra fai /status on o off!", ephemeral=True)
 @bot.tree.command(name="status", description="Apri o chiudi il server Emilia RP")
 @app_commands.describe(status="Scegli on per aprire, off per chiudere")
 @app_commands.choices(status=[app_commands.Choice(name="on", value="on"), app_commands.Choice(name="off", value="off")])
 async def status_cmd(interaction: discord.Interaction, status: app_commands.Choice[str]):
+    if not is_admin(interaction): return await interaction.response.send_message("❌ Solo chi ha Amministratore può usare /status!", ephemeral=True)
     cfg=get_cfg(interaction.guild.id,"status")
     dest=bot.get_channel(cfg["log"]) if cfg.get("log") else interaction.channel
     if status.value=="on":
         e=discord.Embed(title="Emilia RP - Sessione Online", description="Il server è ora online!\n\nSe non sai come collegarti, utilizza il ticket per avere un'assistenza immediata oppure clicca entra nel server.\n\nBuon divertimento e buon Roleplay!", color=discord.Color.green()); e.set_image(url=GIF_ONLINE)
-        await dest.send(embed=e, view=StatusView())
-        await interaction.response.send_message(f"✅ Online mandato in {dest.mention}!", ephemeral=True)
+        await dest.send(content=PING_STATUS, embed=e, view=StatusView())
+        await interaction.response.send_message(f"✅ Online mandato in {dest.mention} con ping!", ephemeral=True)
     else:
         e=discord.Embed(title="Emilia RP - Sessione Chiusa", description="Il server è ora offline.\n\nGrazie a tutti per aver giocato con noi!\nCi vediamo alla prossima sessione.\n\nBuona serata e buon Roleplay!", color=discord.Color.red()); e.set_image(url=GIF_OFFLINE)
-        await dest.send(embed=e)
-        await interaction.response.send_message(f"✅ Offline mandato in {dest.mention}!", ephemeral=True)
+        await dest.send(content=PING_STATUS, embed=e)
+        await interaction.response.send_message(f"✅ Offline mandato in {dest.mention} con ping!", ephemeral=True)
 
 # ============================================================
-# READY - FINE - NON MANCA NIENTE
+# READY - FINE
 # ============================================================
 @bot.event
 async def on_ready():
