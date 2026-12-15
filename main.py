@@ -442,8 +442,8 @@ async def live_cmd(interaction: discord.Interaction, proprietario: str, codice: 
 # 6/6 - STATUS - SOLO ADMIN + PING 2 RUOLI + FINE
 # ============================================================
 CODICE_SERVER="sc1i0prx"; STAFF_USER_ID=1543324063987015765
-GIF_ONLINE="https://cdn.discordapp.com/attachments/1577795621241233521/1578330285223714846/3dgifmaker36952.gif"
-GIF_OFFLINE="https://cdn.discordapp.com/attachments/1577795621241233521/1578330268249362543/3dgifmaker04266.gif"
+GIF_ONLINE="https://cdn.discordapp.com/attachments/1577795621241233521/1578330285223714846/3dgifmaker36952.gif?ex=6b224e9f&is=6b20fd1f&hm=03064284b2142cb5f2dffd987f5d591bb7088a13045cfa0941006d3319fa5ef1&"
+GIF_OFFLINE="https://cdn.discordapp.com/attachments/1577795621241233521/1578330268249362543/3dgifmaker04266.gif?ex=6b224e9b&is=6b20fd1b&hm=79663c8190e80ef6fa0fd868b4f3af2cc648edd431918c616fb6527f830ec576&"
 PING_STATUS = "<@&1577039213906497588> <@&1577039204880359606>"
 class StatusView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
