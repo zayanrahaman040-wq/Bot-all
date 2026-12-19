@@ -481,6 +481,33 @@ async def status_cmd(interaction: discord.Interaction, status: app_commands.Choi
         await dest.send(content=PING_STATUS, embed=e)
         await interaction.response.send_message(f"✅ Offline mandato in {dest.mention} con ping!", ephemeral=True)
 
+# =====================
+# CHECK ATTIVITA - NUOVO
+# =====================
+@bot.tree.command(name="check_attivita", description="Manda il controllo attività staff Emilia RP")
+async def check_attivita(interaction: discord.Interaction):
+    if not is_admin(interaction): return await interaction.response.send_message("Non puoi usare questo comando!", ephemeral=True)
+
+    messaggio = (
+        "# <:check:1552745269651701862> ✅***CONTROLLO ATTIVITA*** <:check:1552745269651701862>\n\n"
+        "**__Buongiorno a Tutti Staff di Emilia RP__**\n\n\n"
+        "***__Vi Devo dire che si fara la check cioe IL controllo attivita per vedere se in questi giorni sei attivo oppure no__***\n\n"
+        "> ***Reagire ✅ \n"
+        "> se sei online in questi giorni,\n"
+        "> Reagire ❌ per essere offline in\n"
+        "> questi giorni, Reagire 🇫 Se sei in ferie in questi giorni***\n\n"
+        "***__Entro tra 24 ore (~~ 1 ora ~~)se siete scuola non preoccupatevi__***\n\n"
+        "-# Controllo attivita per tutti staff di Emilia Rp\n\n"
+        "**Ping**: <@&1577039179479523340>\n\n"
+        "-# obbligatorio chi non reagisce rimonuzione dallo staff"
+    )
+
+    await interaction.response.send_message("Check attività mandato! ✅", ephemeral=True)
+    msg = await interaction.channel.send(messaggio)
+    await msg.add_reaction("✅")
+    await msg.add_reaction("❌")
+    await msg.add_reaction("🇫")
+
 # ============================================================
 # READY - FINE
 # ============================================================
