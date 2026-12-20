@@ -508,6 +508,64 @@ async def check_attivita(interaction: discord.Interaction):
     await msg.add_reaction("❌")
     await msg.add_reaction("🇫")
 
+# =====================
+# PEX + DEPEX
+# =====================
+
+# --- PEX ---
+@bot.tree.command(name="pex", description="Fai un pex a uno staffer")
+@app_commands.describe(utente="Chi vuoi pexxare?", vecchio_ruolo="Ruolo vecchio da togliere", nuovo_ruolo="Ruolo nuovo da mettere", motivo="Motivo del pex")
+async def pex(interaction: discord.Interaction, utente: discord.Member, vecchio_ruolo: discord.Role, nuovo_ruolo: discord.Role, motivo: str):
+    if not is_admin(interaction): return await interaction.response.send_message("Non puoi usare questo comando!", ephemeral=True)
+    try:
+        if vecchio_ruolo in utente.roles:
+            await utente.remove_roles(vecchio_ruolo, reason=f"Pex da {interaction.user} - {motivo}")
+        await utente.add_roles(nuovo_ruolo, reason=f"Pex da {interaction.user} - {motivo}")
+    except discord.Forbidden:
+        return await interaction.response.send_message("Non ho i permessi! Metti il mio ruolo più in alto dei ruoli staff.", ephemeral=True)
+
+    messaggio = (
+        "# ✅ ***PEX*** ✅\n\n"
+        "**Salve a tutti staff**\n\n"
+        f"*Si e fatto pex a {utente.mention} da {interaction.user.mention}*\n\n"
+        f"• **Vecchio RUOLO:** {vecchio_ruolo.mention}\n"
+        f"• **NUOVO RUOLO:** {nuovo_ruolo.mention}\n"
+        f"• **Motivo:** {motivo}\n"
+        f"• **Firma:** {interaction.user.mention}\n\n"
+        "*Grazie per la vostra collaborazione*\n"
+        "***Reagite ✅ se avete letto***"
+    )
+    await interaction.response.send_message("Pex fatto! ✅", ephemeral=True)
+    msg = await interaction.channel.send(messaggio)
+    await msg.add_reaction("✅")
+
+# --- DEPEX ---
+@bot.tree.command(name="depex", description="Fai un depex a uno staffer")
+@app_commands.describe(utente="Chi vuoi depexxare?", vecchio_ruolo="Ruolo da togliere", nuovo_ruolo="Ruolo da mettere", motivo="Motivo del depex")
+async def depex(interaction: discord.Interaction, utente: discord.Member, vecchio_ruolo: discord.Role, nuovo_ruolo: discord.Role, motivo: str):
+    if not is_admin(interaction): return await interaction.response.send_message("Non puoi usare questo comando!", ephemeral=True)
+    try:
+        if vecchio_ruolo in utente.roles:
+            await utente.remove_roles(vecchio_ruolo, reason=f"Depex da {interaction.user} - {motivo}")
+        await utente.add_roles(nuovo_ruolo, reason=f"Depex da {interaction.user} - {motivo}")
+    except discord.Forbidden:
+        return await interaction.response.send_message("Non ho i permessi! Metti il mio ruolo più in alto dei ruoli staff.", ephemeral=True)
+
+    messaggio = (
+        "# ❌ ***DEPEX*** ❌\n\n"
+        "**Salve a tutti staff**\n\n"
+        f"*Si e fatto depex a {utente.mention} da {interaction.user.mention}*\n\n"
+        f"• **Vecchio RUOLO:** {vecchio_ruolo.mention}\n"
+        f"• **NUOVO RUOLO:** {nuovo_ruolo.mention}\n"
+        f"• **Motivo:** {motivo}\n"
+        f"• **Firma:** {interaction.user.mention}\n\n"
+        "*Grazie per la vostra collaborazione*\n"
+        "***Reagite ✅ se avete letto***"
+    )
+    await interaction.response.send_message("Depex fatto! ✅", ephemeral=True)
+    msg = await interaction.channel.send(messaggio)
+    await msg.add_reaction("✅")
+
 # ============================================================
 # READY - FINE
 # ============================================================
