@@ -566,6 +566,80 @@ async def depex(interaction: discord.Interaction, utente: discord.Member, vecchi
     msg = await interaction.channel.send(messaggio)
     await msg.add_reaction("✅")
 
+# =====================
+# WARN STAFF
+# =====================
+@bot.tree.command(name="warn_staff", description="Dai un warn a uno staffer (max 3)")
+@app_commands.describe(
+    utente="Chi vuoi warnare?",
+    motivo="Motivo del warn",
+    numero="Numero warn: 1, 2 o 3"
+)
+@app_commands.choices(numero=[
+    app_commands.Choice(name="Warn 1", value=1),
+    app_commands.Choice(name="Warn 2", value=2),
+    app_commands.Choice(name="Warn 3", value=3),
+])
+async def warn_staff(interaction: discord.Interaction, utente: discord.Member, motivo: str, numero: int):
+    if not is_admin(interaction): return await interaction.response.send_message("Non puoi usare questo comando!", ephemeral=True)
+
+    guild = interaction.guild
+
+    # --- RUOLI WARN ---
+    # Warn 1
+    RUOLO_WARN1 = 1577039215257067655
+    # Warn 2
+    RUOLO_WARN2 = 1577039216855089325
+    # Warn 3
+    RUOLO_WARN3 = 1577039217979031662
+    # Ruolo sempre da mettere
+    RUOLO_FISSO = 1577039212924895415
+
+    # Sceglie il ruolo in base al numero
+    if numero == 1:
+        ruolo_warn_id = RUOLO_WARN1
+        nome_warn = "Warn 1"
+    elif numero == 2:
+        ruolo_warn_id = RUOLO_WARN2
+        nome_warn = "Warn 2"
+    elif numero == 3:
+        ruolo_warn_id = RUOLO_WARN3
+        nome_warn = "Warn 3"
+    else:
+        return await interaction.response.send_message("Numero warn non valido! Max 3.", ephemeral=True)
+
+    ruolo_warn = guild.get_role(ruolo_warn_id)
+    ruolo_fisso = guild.get_role(RUOLO_FISSO)
+
+    # Mette i ruoli al utente
+    try:
+        if ruolo_warn:
+            await utente.add_roles(ruolo_warn, reason=f"Warn {numero} da {interaction.user} - {motivo}")
+        if ruolo_fisso:
+            await utente.add_roles(ruolo_fisso, reason=f"Warn {numero} da {interaction.user} - {motivo}")
+    except discord.Forbidden:
+        return await interaction.response.send_message("Non ho i permessi! Metti il mio ruolo più in alto dei ruoli warn.", ephemeral=True)
+
+    # --- EMBED LUNGO EMILIA RP ---
+    embed = discord.Embed(
+        title="⚠️ ***WARN STAFF - EMILIA RP*** ⚠️",
+        description="**Salve a tutti staff di Emilia RP**\n\n*Si è fatto un warn a uno staffer. Leggere attentamente.*",
+        color=0xFF0000
+    )
+    embed.add_field(name="• **Utente Warnato:**", value=f"{utente.mention}", inline=False)
+    embed.add_field(name="• **Warn Numero:**", value=f"**{nome_warn}**", inline=False)
+    embed.add_field(name="• **Ruolo Warn:**", value=f"{ruolo_warn.mention if ruolo_warn else 'Non trovato'}", inline=False)
+    embed.add_field(name="• **Motivo:**", value=f"***{motivo}***", inline=False)
+    embed.add_field(name="• **Firma:**", value=f"{interaction.user.mention}", inline=False)
+    embed.add_field(name="• **Regola:**", value="*Max 3 warn. Al 3° warn si valuta la rimozione dallo staff.*", inline=False)
+    embed.set_footer(text="Emilia RP • Staff - Grazie per la vostra collaborazione • Reagite ✅ se avete letto")
+    if utente.avatar:
+        embed.set_thumbnail(url=utente.avatar.url)
+
+    await interaction.response.send_message("Warn dato! ✅", ephemeral=True)
+    msg = await interaction.channel.send(embed=embed)
+    await msg.add_reaction("✅")
+
 # ============================================================
 # READY - FINE
 # ============================================================
